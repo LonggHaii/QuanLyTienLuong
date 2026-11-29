@@ -4,7 +4,7 @@ using namespace std;
 
 class NhanVien
 {
-private:
+protected:
     string HoTen;
     string maNV;
     int namSinh;
@@ -78,7 +78,55 @@ protected:
     double gioLamThem;
 
 public:
-    // viet o day
+    NhanVienVanPhong()
+    {
+        phongBan = "";
+        heSoCV = 0.0;
+        gioLamThem = 0.0;
+    }
+
+    NhanVienVanPhong(string ht, string ma, int ns, int nvl, int nc, double luong, string pb, double hs, double gio)
+        : NhanVien(ht, ma, ns, nvl, nc, luong), phongBan(pb), heSoCV(hs), gioLamThem(gio) {}
+
+    ~NhanVienVanPhong() {}
+
+    void nhap()
+    {
+    }
+
+    void xuat() const
+    {
+    }
+
+    double tongLuong() const
+    {
+        double temp = (luongCB / 26) * soNgayCong * heSoCV;
+        return temp + gioLamThem * 50000;
+    }
+
+    bool operator==(const NhanVienVanPhong &nv)
+    {
+        return this->maNV == nv.maNV;
+    }
+
+    friend bool operator!=(string ma, const NhanVienVanPhong &nv)
+    {
+        return ma != nv.phongBan;
+    }
+
+    friend bool operator>(const NhanVienVanPhong &nv1, const NhanVienVanPhong &nv2)
+    {
+        if (nv1.tongLuong() == nv2.tongLuong())
+        {
+            return nv1.HoTen > nv2.HoTen;
+        }
+        return nv1.tongLuong() > nv2.tongLuong();
+    }
+
+    friend double operator+(double &tongT, const NhanVienVanPhong &nv)
+    {
+        return tongT + nv.tongLuong();
+    }
 
     int loai() const { return 1; }
 };
@@ -106,7 +154,7 @@ public:
         soSP = n.soSP;
         bacKN = n.bacKN;
     }
-    virtual ~NhanVienKyThuat() {}
+    ~NhanVienKyThuat() {}
     void nhap()
     {
     }
@@ -121,6 +169,18 @@ public:
 class KySuQuanLy : public NhanVienVanPhong, public NhanVienKyThuat
 {
 public:
+    KySuQuanLy() {}
+    KySuQuanLy(string ht, string ma, int ns, int nvl, int nc, double luong, string pb, double hs, double gio, string cn, int sp, int kn)
+        : NhanVien(ht, ma, ns, nvl, nc, luong), NhanVienVanPhong(ht, ma, ns, nvl, nc, luong, pb, hs, gio), NhanVienKyThuat(ht, ma, ns, nvl, nc, luong, cn, sp, kn) {}
+    KySuQuanLy(KySuQuanLy &b) : NhanVien(b), NhanVienVanPhong(b), NhanVienKyThuat(b) {}
+    ~KySuQuanLy() {}
+
+    void nhap()
+    {
+    }
+    void xuat() const
+    {
+    }
     int loai() const { return 3; }
 };
 
@@ -132,6 +192,96 @@ void hoanDoi(T &a, T &b)
     a = b;
     b = temp;
 }
+template <class T>
+void nhapds(T a[], int &n)
+{
+    for (int i = 0; i < n; i++)
+    {
+        cout << "---Nhan vien thu " << i + 1 << " ---\n";
+        a[i].nhap();
+    }
+}
+template <class T>
+void inds(T a[], int n)
+{
+    for (int i = 0; i < n; i++)
+    {
+        cout << "---[" << i + 1 << "]---\n";
+        a[i].xuat();
+    }
+}
+
+template <class T>
+int timKiemTheoMa(T a[], int n, const string &ma)
+{
+    int pos = -1;
+    for (int i = 0; i < n; i++)
+    {
+        if (a[i] == ma)
+        {
+            pos = i;
+            break;
+        }
+    }
+    return pos;
+}
+
+template <class T>
+int demPB(T a[], int n, string pb)
+{
+    int cnt = 0;
+    for (int i = 0; i < n; i++)
+    {
+        if (pb != a[i])
+            cnt++;
+    }
+    return cnt;
+}
+
+template <class T>
+void chen(T a[], int &n, int &vitri)
+{
+    T x;
+    x.nhap();
+
+    for (int i = n; i > vitri; i--)
+    {
+        a[i] = a[i - 1];
+    }
+    a[vitri] = x;
+    n++;
+}
+
+template <class T>
+double tongLuongNV(T a[], int n)
+{
+    double tong = 0.0;
+    for (int i = 0; i < n; i++)
+    {
+        tong = tong + a[i];
+    }
+    return tong;
+}
+
+template <class T>
+void sapXep(T a[], int n)
+{
+    for (int i = 0; i < n - 1; i++)
+    {
+        int index = i;
+        for (int j = i + 1; j < n; j++)
+        {
+            if (a[index] > a[j])
+            {
+                index = j;
+            }
+        }
+        if (index != i)
+        {
+            hoanDoi(a[index], a[i]);
+        }
+    }
+}
 
 // Cau 6
 class PhongNhanSu
@@ -141,6 +291,65 @@ private:
     int n;
 
 public:
+    PhongNhanSu() : ds(0), n(0) {}
+    ~PhongNhanSu()
+    {
+        delete[] ds;
+    }
+
+    void nhap()
+    {
+        int n;
+        cout << "So nhan vien can nhap: ";
+        cin >> n;
+        cin.ignore();
+        delete[] ds;
+        ds = new NhanVienVanPhong[n + 1];
+        nhapds(ds, n);
+    }
+    void xuat() const
+    {
+        inds(ds, n);
+    }
+
+    void timNV()
+    {
+        string ma;
+
+        cout << "Nhap ma nhan vien can tim: ";
+        cin.ignore();
+        getline(cin, ma);
+        int pos = timKiemTheoMa(ds, n, ma);
+        if (pos != -1)
+        {
+            ds[pos].xuat();
+        }
+    }
+
+    void demNhanVien()
+    {
+        string t;
+        cout << "Nhap phong ban cua nhan vien: ";
+        getline(cin, t);
+        cout << "So phong ban khong thuoc phong ban " << t << " co " << demPB(ds, n, t) << endl;
+    }
+
+    void chenNV()
+    {
+        int pos;
+        cout << "Nhap vi tri can chen: ";
+        cin >> pos;
+        chen(ds, n, pos);
+    }
+
+    void tong()
+    {
+        cout << "Luong cua toan bo nhan vien la " << tongLuongNV(ds, n) << endl;
+    }
+    void SapXep()
+    {
+        sapXep(ds, n);
+    }
 };
 
 template <class T>
@@ -175,7 +384,7 @@ public:
         xoaHet();
         delete[] a;
     }
-    DanhSach(const DanhSach<T> &b) : soLuong(b.soLuong)
+    DanhSach(DanhSach<T> &b) : soLuong(b.soLuong)
     {
         a = new T[soLuong];
         for (int i = 0; i < soLuong; i++)
@@ -234,7 +443,8 @@ public:
 
     double trungBinhLuong(int &l)
     {
-        double tong = 0, int d = 0;
+        double tong = 0;
+        int d = 0;
         for (int i = 0; i < soLuong; i++)
         {
             if (a[i]->loai() == l)
